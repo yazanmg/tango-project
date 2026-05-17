@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>شرح كامل لمشروع Tango</title>
+  <style>
+    @page { size: A4; margin: 16mm 13mm; }
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      direction: rtl;
+      color: #1f2933;
+      line-height: 1.65;
+      font-size: 12.5px;
+      background: white;
+    }
+    h1, h2, h3 {
+      color: #111827;
+      line-height: 1.35;
+      margin: 0 0 8px;
+    }
+    h1 {
+      text-align: center;
+      font-size: 24px;
+      margin-bottom: 5px;
+    }
+    h2 {
+      font-size: 18px;
+      border-bottom: 1px solid #cfd8e3;
+      padding-bottom: 5px;
+      margin-top: 22px;
+    }
+    h3 {
+      font-size: 15px;
+      margin-top: 15px;
+    }
+    p { margin: 6px 0; }
+    .subtitle {
+      text-align: center;
+      color: #4b5563;
+      margin-bottom: 18px;
+    }
+    .box {
+      border: 1px solid #d7dde5;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      background: #f8fafc;
+    }
+    .note {
+      border-right: 4px solid #0f766e;
+      padding: 8px 10px;
+      background: #f0fdfa;
+      margin: 10px 0;
+    }
+    code, pre {
+      direction: ltr;
+      text-align: left;
+      font-family: Consolas, "Courier New", monospace;
+      background: #f3f4f6;
+      color: #111827;
+    }
+    code {
+      padding: 1px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    pre {
+      padding: 9px;
+      border-radius: 8px;
+      overflow-wrap: break-word;
+      white-space: pre-wrap;
+      border: 1px solid #e5e7eb;
+      font-size: 11px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 10px 0;
+      font-size: 11.5px;
+      page-break-inside: auto;
+    }
+    tr { page-break-inside: avoid; page-break-after: auto; }
+    th, td {
+      border: 1px solid #d7dde5;
+      padding: 6px 7px;
+      vertical-align: top;
+    }
+    th { background: #eef2f7; }
+    td.line {
+      direction: ltr;
+      text-align: center;
+      width: 70px;
+      font-family: Consolas, "Courier New", monospace;
+      white-space: nowrap;
+    }
+    ul, ol { padding-right: 22px; margin: 6px 0; }
+    .ltr { direction: ltr; text-align: left; }
+    .small { font-size: 11px; color: #4b5563; }
+  </style>
+</head>
+<body>
+  <h1>شرح كامل لمشروع لعبة Tango</h1>
+  <div class="subtitle">تقرير عربي مفصل لفهم الوظيفة ومناقشة الكود سطر بسطر</div>
+
+  <h2>1. شرح الوظيفة بالتفصيل</h2>
+  <p>
+    الوظيفة تتكلم عن لعبة منطقية اسمها Tango. لدينا رقعة مربعة بقياس <code>n x n</code>، وحجم الرقعة يجب أن يكون زوجياً حتى نستطيع تقسيم كل سطر وعمود إلى عدد متساو من الشمس والقمر.
+    كل خلية يمكن أن تكون شمس <code>S</code> أو قمر <code>M</code> أو فارغة <code>.</code>.
+  </p>
+  <p>
+    المطلوب في الوظيفة الأولى هو بناء اللعبة نفسها: تمثيل الرقعة، منع تعديل الخلايا المعطاة مسبقاً، السماح للمستخدم بإدخال حركة من الكيبورد، فحص القواعد، طباعة الرقعة، وإعلان الفوز عند اكتمال الحل.
+  </p>
+  <p>
+    والمطلوب أيضاً في الوظيفة الأولى بناء نظام خبير باستخدام مكتبة <code>experta</code>. فكرة النظام الخبير هي تحويل المعرفة التي يستعملها الإنسان أثناء الحل إلى حقائق وقواعد. مثال: إذا كانت خليتان بينهما مساواة وإحدى الخليتين معروفة، نستنتج أن الثانية يجب أن تحمل نفس القيمة.
+  </p>
+  <p>
+    الوظيفة الثانية تطلب التعامل مع اللعبة كمسألة بحث. لذلك نحتاج إلى تعريف الحالة، والحركات الممكنة، وتابع يحرك الحالة إلى حالة جديدة، وتابع يجلب الحالات التالية، وتابع يولد معرفاً فريداً للحالة. بعد ذلك نطبق خوارزميتي <code>BFS</code> و <code>DFS</code> ونطبع مسار الحل بالشكل المطلوب:
+  </p>
+  <pre>[(x1, y1, v1), (x2, y2, v2), ...]</pre>
+
+  <h2>2. قواعد لعبة Tango</h2>
+  <ol>
+    <li>في كل سطر يجب أن يكون عدد الشموس مساوياً لعدد الأقمار عند اكتمال الرقعة.</li>
+    <li>في كل عمود يجب أن يكون عدد الشموس مساوياً لعدد الأقمار عند اكتمال الرقعة.</li>
+    <li>لا يجوز وجود ثلاث خلايا متجاورة تحمل نفس الرمز في سطر واحد.</li>
+    <li>لا يجوز وجود ثلاث خلايا متجاورة تحمل نفس الرمز في عمود واحد.</li>
+    <li>العلاقة <code>=</code> تعني أن الخليتين يجب أن تكونا متساويتين.</li>
+    <li>العلاقة <code>x</code> تعني أن الخليتين يجب أن تكونا مختلفتين.</li>
+    <li>الخلايا المعطاة من البداية ثابتة ولا يجوز تعديلها أثناء اللعب.</li>
+  </ol>
+
+  <h2>3. كيف تم بناء المشروع</h2>
+  <p>
+    تم تقسيم المشروع إلى ملفات واضحة حتى يكون كل جزء مسؤولاً عن مهمة محددة:
+  </p>
+  <table>
+    <tr><th>الملف</th><th>مهمته</th></tr>
+    <tr><td><code>board.py</code></td><td>يمثل الرقعة وقواعد اللعبة وحالة الفوز والحركات الممكنة.</td></tr>
+    <tr><td><code>game.py</code></td><td>يتعامل مع اللعب اليدوي من الكيبورد.</td></tr>
+    <tr><td><code>search.py</code></td><td>يحتوي خوارزميتي البحث BFS و DFS.</td></tr>
+    <tr><td><code>tangoExperta.py</code></td><td>يمثل حقائق وقواعد النظام الخبير.</td></tr>
+    <tr><td><code>main.py</code></td><td>نقطة تشغيل البرنامج والقائمة الرئيسية.</td></tr>
+    <tr><td><code>requirements.txt</code></td><td>يحدد المكتبة الخارجية المطلوبة وهي <code>experta</code>.</td></tr>
+  </table>
+
+  <h2>4. شرح board.py سطر سطر</h2>
+  <p>
+    هذا أهم ملف في المشروع لأنه يمثل حالة اللعبة. أي خوارزمية أو واجهة لعب تعتمد عليه.
+  </p>
+  <table>
+    <tr><th>السطر</th><th>الشرح</th></tr>
+    <tr><td class="line">1</td><td>تعريف الصف <code>Board</code> الذي يمثل رقعة Tango وكل العمليات المرتبطة بها.</td></tr>
+    <tr><td class="line">3</td><td>تعريف رمز الخلية الفارغة وهو النقطة <code>.</code>.</td></tr>
+    <tr><td class="line">4</td><td>تعريف رمز الشمس <code>S</code>.</td></tr>
+    <tr><td class="line">5</td><td>تعريف رمز القمر <code>M</code>.</td></tr>
+    <tr><td class="line">6</td><td>تعريف القيم التي يمكن أن تستعملها خوارزميات الحل، وهي الشمس والقمر فقط.</td></tr>
+    <tr><td class="line">8</td><td>تعريف الباني. يأخذ شكل الرقعة، والخلايا الثابتة، والعلاقات بين الخلايا.</td></tr>
+    <tr><td class="line">10</td><td>نسخ كل سطر من الرقعة حتى لا تتأثر القائمة الأصلية عند تعديل الكائن.</td></tr>
+    <tr><td class="line">11</td><td>تحويل الخلايا الثابتة إلى <code>set</code> حتى يكون البحث عن خلية ثابتة سريعاً.</td></tr>
+    <tr><td class="line">12</td><td>تخزين علاقات المساواة والتضاد ضمن قائمة.</td></tr>
+    <tr><td class="line">14-15</td><td>رفض إنشاء رقعة فارغة لأن اللعبة تحتاج إلى خلايا.</td></tr>
+    <tr><td class="line">17-18</td><td>التأكد أن الرقعة مربعة، لأن المطلوب في الوظيفة رقعة <code>n x n</code>.</td></tr>
+    <tr><td class="line">20-21</td><td>التأكد أن حجم الرقعة زوجي حتى يمكن تساوي عدد الشمس والقمر.</td></tr>
+    <tr><td class="line">24-26</td><td>تابع <code>size</code> يرجع حجم الرقعة. استعملناه بدل تكرار <code>len(self.grid)</code>.</td></tr>
+    <tr><td class="line">29-31</td><td>تابع <code>can_edit</code> يرجع هل الخلية قابلة للتعديل. إذا كانت ضمن الخلايا الثابتة يرجع <code>False</code>.</td></tr>
+    <tr><td class="line">34-36</td><td>تابع <code>is_valid_position</code> يتأكد أن إحداثيات الخلية داخل حدود الرقعة.</td></tr>
+    <tr><td class="line">39</td><td>تعريف تابع <code>set_cell</code> المسؤول عن تغيير قيمة خلية أثناء اللعب اليدوي.</td></tr>
+    <tr><td class="line">41</td><td>تحويل القيمة المدخلة إلى حرف كبير حتى يقبل البرنامج <code>s</code> و <code>S</code>.</td></tr>
+    <tr><td class="line">43-44</td><td>السماح للمستخدم بكتابة <code>E</code> أو <code>EMPTY</code> أو <code>0</code> للدلالة على فراغ.</td></tr>
+    <tr><td class="line">46-48</td><td>إذا كان الموقع خارج الرقعة، تظهر رسالة خطأ وترفض الحركة.</td></tr>
+    <tr><td class="line">50-52</td><td>إذا كانت الخلية ثابتة، تظهر رسالة وترفض الحركة.</td></tr>
+    <tr><td class="line">54-56</td><td>رفض أي قيمة غير <code>S</code> أو <code>M</code> أو <code>.</code>.</td></tr>
+    <tr><td class="line">58</td><td>حفظ القيمة القديمة حتى نستطيع الرجوع إليها إذا كانت الحركة خاطئة.</td></tr>
+    <tr><td class="line">59</td><td>وضع القيمة الجديدة مؤقتاً داخل الرقعة.</td></tr>
+    <tr><td class="line">61-64</td><td>فحص الحالة بعد الحركة. إذا خالفت القواعد نعيد القيمة القديمة ونرفض الحركة.</td></tr>
+    <tr><td class="line">66</td><td>إذا لم توجد مشكلة، ترجع الحركة ناجحة.</td></tr>
+    <tr><td class="line">69</td><td>تعريف تابع <code>print_board</code> لطباعة الرقعة.</td></tr>
+    <tr><td class="line">71-72</td><td>طباعة عنوان الرقعة وأرقام الأعمدة.</td></tr>
+    <tr><td class="line">74-75</td><td>طباعة كل سطر مع رقم السطر.</td></tr>
+    <tr><td class="line">77-80</td><td>إذا كان هناك علاقات مساعدة، تطبع كل علاقة بين خليتين.</td></tr>
+    <tr><td class="line">85</td><td>تعريف تابع <code>is_full</code> الذي يفحص هل الرقعة ممتلئة.</td></tr>
+    <tr><td class="line">87-89</td><td>يمر على الأسطر، فإذا وجد خلية فارغة يرجع <code>False</code>.</td></tr>
+    <tr><td class="line">91</td><td>إذا انتهى المرور ولم يجد فراغاً، يرجع <code>True</code>.</td></tr>
+    <tr><td class="line">94</td><td>تعريف تابع داخلي مساعد يفحص سطراً أو عموداً بنفس الطريقة.</td></tr>
+    <tr><td class="line">96</td><td>حساب نصف حجم الرقعة. في رقعة 4 يكون النصف 2.</td></tr>
+    <tr><td class="line">98-99</td><td>إذا زاد عدد الشمس أو القمر عن النصف، فهذا مخالف حتى لو الرقعة لم تكتمل.</td></tr>
+    <tr><td class="line">101-102</td><td>عند فحص الفوز النهائي يجب أن يكون عدد الشمس مساوياً للنصف وعدد القمر مساوياً للنصف.</td></tr>
+    <tr><td class="line">104-106</td><td>فحص كل ثلاث خلايا متجاورة. إذا كانت كلها متساوية وليست فارغة فهذا خطأ.</td></tr>
+    <tr><td class="line">108</td><td>إذا لم نجد مخالفة في السطر أو العمود، يرجع <code>True</code>.</td></tr>
+    <tr><td class="line">111-113</td><td><code>is_valid_row</code> يأخذ رقم السطر ويفحصه عبر <code>_valid_line</code>.</td></tr>
+    <tr><td class="line">116-119</td><td><code>is_valid_column</code> يبني العمود كقائمة ثم يفحصه عبر نفس التابع المساعد.</td></tr>
+    <tr><td class="line">122</td><td>تعريف تابع <code>check_constraints</code> لفحص علاقات <code>=</code> و <code>x</code>.</td></tr>
+    <tr><td class="line">124-126</td><td>قراءة كل علاقة واستخراج إحداثيات الخليتين.</td></tr>
+    <tr><td class="line">128-129</td><td>جلب قيمة كل خلية من الرقعة.</td></tr>
+    <tr><td class="line">131-132</td><td>إذا كانت إحدى الخليتين فارغة نتجاوز العلاقة مؤقتاً، لأن الحكم النهائي غير ممكن.</td></tr>
+    <tr><td class="line">134-135</td><td>في علاقة المساواة يجب أن تكون القيمتان متطابقتين.</td></tr>
+    <tr><td class="line">137-138</td><td>في علاقة التضاد يجب أن تكون القيمتان مختلفتين.</td></tr>
+    <tr><td class="line">140</td><td>إذا كانت كل العلاقات صحيحة يرجع <code>True</code>.</td></tr>
+    <tr><td class="line">143-153</td><td><code>is_valid_state</code> يفحص كل الأسطر، ثم كل الأعمدة، ثم العلاقات. هذا التابع هو الفحص العام للحالة.</td></tr>
+    <tr><td class="line">156-171</td><td><code>get_violations</code> يجمع رسائل الأخطاء الموجودة حتى تنبه اللاعب أثناء اللعب اليدوي.</td></tr>
+    <tr><td class="line">174</td><td>تعريف تابع <code>check_win</code> الذي يقرر هل وصلنا إلى حل كامل.</td></tr>
+    <tr><td class="line">176-177</td><td>إذا الرقعة غير ممتلئة فلا يوجد فوز.</td></tr>
+    <tr><td class="line">179-185</td><td>فحص كل الأسطر والأعمدة كحالة مكتملة، أي يجب أن يكون العدد متساوياً تماماً.</td></tr>
+    <tr><td class="line">187</td><td>الفوز النهائي يحتاج أيضاً إلى تحقق العلاقات بين الخلايا.</td></tr>
+    <tr><td class="line">190</td><td>تعريف <code>get_actions</code>، وهو تابع أساسي في الوظيفة الثانية.</td></tr>
+    <tr><td class="line">192</td><td>إنشاء قائمة فارغة لتجميع الحركات الممكنة.</td></tr>
+    <tr><td class="line">194-197</td><td>المرور على كل خلايا الرقعة وتجاوز أي خلية غير فارغة أو غير قابلة للتعديل.</td></tr>
+    <tr><td class="line">199-204</td><td>تجريب <code>S</code> و <code>M</code> لكل خلية فارغة، ثم إضافة الحركة فقط إذا أنتجت حالة صحيحة.</td></tr>
+    <tr><td class="line">206</td><td>إرجاع كل الحركات الممكنة.</td></tr>
+    <tr><td class="line">209</td><td>تعريف تابع <code>move</code>، وهو تابع أساسي في تمثيل فضاء البحث.</td></tr>
+    <tr><td class="line">211</td><td>تفكيك الحركة إلى سطر وعمود وقيمة.</td></tr>
+    <tr><td class="line">213-220</td><td>التأكد أن الحركة قانونية: الموقع صحيح، الخلية ليست ثابتة، والقيمة مسموحة.</td></tr>
+    <tr><td class="line">222-223</td><td>نسخ الرقعة وتطبيق الحركة على النسخة.</td></tr>
+    <tr><td class="line">225</td><td>إرجاع كائن <code>Board</code> جديد يمثل الحالة الناتجة بعد الحركة.</td></tr>
+    <tr><td class="line">228-230</td><td><code>get_next_states</code> يرجع كل الحالات الناتجة عن تطبيق كل الحركات الممكنة.</td></tr>
+    <tr><td class="line">233-235</td><td><code>get_hash</code> يحول الرقعة إلى نص واحد حتى نستعمله لمنع تكرار الحالات في البحث.</td></tr>
+  </table>
+
+  <h2>5. شرح game.py سطر سطر</h2>
+  <table>
+    <tr><th>السطر</th><th>الشرح</th></tr>
+    <tr><td class="line">1</td><td>تعريف الصف <code>Game</code> المسؤول عن تشغيل اللعب اليدوي.</td></tr>
+    <tr><td class="line">3-5</td><td>الباني يأخذ رقعة ويحفظها داخل الكائن.</td></tr>
+    <tr><td class="line">8</td><td>تعريف تابع <code>play</code> الذي يبدأ حلقة اللعب.</td></tr>
+    <tr><td class="line">10-12</td><td>طباعة تعليمات الإدخال للمستخدم.</td></tr>
+    <tr><td class="line">14</td><td>حلقة لا نهائية تستمر حتى يفوز اللاعب أو يكتب <code>exit</code>.</td></tr>
+    <tr><td class="line">15</td><td>طباعة الرقعة في بداية كل دورة.</td></tr>
+    <tr><td class="line">17</td><td>قراءة الإدخال من المستخدم وحذف الفراغات الزائدة.</td></tr>
+    <tr><td class="line">19-21</td><td>إذا كتب المستخدم <code>exit</code> تنتهي اللعبة.</td></tr>
+    <tr><td class="line">23</td><td>تقسيم الإدخال إلى أجزاء. الإدخال الصحيح يجب أن يكون ثلاثة أجزاء.</td></tr>
+    <tr><td class="line">25-27</td><td>رفض الإدخال إذا لم يكن بالشكل المطلوب مثل <code>1 2 S</code>.</td></tr>
+    <tr><td class="line">29-34</td><td>تحويل السطر والعمود إلى أرقام. إذا فشل التحويل تظهر رسالة خطأ.</td></tr>
+    <tr><td class="line">36</td><td>أخذ القيمة التي يريد المستخدم وضعها في الخلية.</td></tr>
+    <tr><td class="line">37</td><td>استدعاء <code>set_cell</code> لتطبيق الحركة بعد فحصها.</td></tr>
+    <tr><td class="line">39-41</td><td>إذا فشلت الحركة، تظهر رسالة ويتابع البرنامج للدورة التالية.</td></tr>
+    <tr><td class="line">43</td><td>إذا نجحت الحركة، تظهر رسالة نجاح.</td></tr>
+    <tr><td class="line">45-47</td><td>جلب التحذيرات وطباعتها للاعب.</td></tr>
+    <tr><td class="line">49-52</td><td>فحص الفوز. إذا تحقق الفوز تطبع الرقعة النهائية وتنتهي اللعبة.</td></tr>
+  </table>
+
+  <h2>6. شرح search.py سطر سطر</h2>
+  <table>
+    <tr><th>السطر</th><th>الشرح</th></tr>
+    <tr><td class="line">1</td><td>استيراد <code>deque</code> لاستخدامه كطابور في BFS.</td></tr>
+    <tr><td class="line">4</td><td>تعريف تابع <code>bfs</code> الذي يأخذ الرقعة الابتدائية.</td></tr>
+    <tr><td class="line">6</td><td>إنشاء طابور يبدأ بالحالة الأولى ومسار فارغ.</td></tr>
+    <tr><td class="line">7</td><td>إنشاء مجموعة للحالات التي تمت زيارتها.</td></tr>
+    <tr><td class="line">9</td><td>تستمر الحلقة طالما يوجد حالات في الطابور.</td></tr>
+    <tr><td class="line">10</td><td>أخذ أقدم حالة من الطابور مع مسارها.</td></tr>
+    <tr><td class="line">11</td><td>توليد هاش للحالة الحالية.</td></tr>
+    <tr><td class="line">13-14</td><td>إذا كانت الحالة مزارة سابقاً نتجاهلها.</td></tr>
+    <tr><td class="line">16</td><td>تسجيل الحالة الحالية كمزارة.</td></tr>
+    <tr><td class="line">18-19</td><td>إذا كانت الحالة حالة فوز نرجع المسار الذي أوصل إليها.</td></tr>
+    <tr><td class="line">21</td><td>توليد كل الحركات الممكنة من الحالة الحالية.</td></tr>
+    <tr><td class="line">22-23</td><td>تطبيق الحركة للحصول على حالة جديدة وتوليد هاش لها.</td></tr>
+    <tr><td class="line">25-26</td><td>إذا لم تزر الحالة الجديدة، تضاف إلى نهاية الطابور مع المسار الجديد.</td></tr>
+    <tr><td class="line">28</td><td>إذا انتهى الطابور ولم نجد حل، يرجع <code>None</code>.</td></tr>
+    <tr><td class="line">31</td><td>تعريف تابع <code>dfs</code>.</td></tr>
+    <tr><td class="line">33</td><td>إنشاء مكدس يبدأ بالحالة الأولى ومسار فارغ.</td></tr>
+    <tr><td class="line">34</td><td>مجموعة للحالات المزارة.</td></tr>
+    <tr><td class="line">36</td><td>تستمر الحلقة طالما المكدس غير فارغ.</td></tr>
+    <tr><td class="line">37</td><td>أخذ آخر حالة تمت إضافتها. هذا هو الفرق الأساسي عن BFS.</td></tr>
+    <tr><td class="line">38-43</td><td>توليد الهاش، تجاهل التكرار، ثم تسجيل الحالة كمزارة.</td></tr>
+    <tr><td class="line">45-46</td><td>إذا كانت الحالة فوزاً يرجع المسار.</td></tr>
+    <tr><td class="line">48</td><td>استعمال <code>reversed</code> للمحافظة على ترتيب قريب من BFS عند الإضافة للمكدس.</td></tr>
+    <tr><td class="line">49-53</td><td>توليد الحالة الجديدة وإضافتها للمكدس إذا لم تكن مزارة.</td></tr>
+    <tr><td class="line">55</td><td>إذا لم يجد DFS حلاً يرجع <code>None</code>.</td></tr>
+  </table>
+
+  <h2>7. شرح tangoExperta.py سطر سطر</h2>
+  <table>
+    <tr><th>السطر</th><th>الشرح</th></tr>
+    <tr><td class="line">1-10</td><td>محاولة استيراد مكتبة <code>experta</code>. يوجد توافق صغير مع <code>collections.Mapping</code> لأن بعض الإصدارات القديمة تحتاجه.</td></tr>
+    <tr><td class="line">10-24</td><td>إذا لم تكن المكتبة مثبتة، يتم تعريف صفوف بسيطة بديلة حتى لا يتوقف البرنامج.</td></tr>
+    <tr><td class="line">27-28</td><td>تعريف حقيقة <code>Cell</code> التي تمثل خلية في الرقعة.</td></tr>
+    <tr><td class="line">31-32</td><td>تعريف حقيقة <code>Constraint</code> التي تمثل علاقة بين خليتين.</td></tr>
+    <tr><td class="line">35-43</td><td>تابع <code>_opposite</code> يرجع القيمة المعاكسة: عكس <code>S</code> هو <code>M</code> وعكس <code>M</code> هو <code>S</code>.</td></tr>
+    <tr><td class="line">46-55</td><td>تابع <code>_suggest</code> يطبع اقتراحاً مرة واحدة فقط حتى لا تتكرر نفس الرسالة.</td></tr>
+    <tr><td class="line">58-59</td><td>إذا كانت <code>experta</code> متوفرة، نعرف صف النظام الخبير <code>TangoExpertSystem</code>.</td></tr>
+    <tr><td class="line">61-67</td><td>قاعدة المساواة: إذا توجد علاقة <code>=</code> وخلية معروفة، تطبع أن الخلية الثانية يجب أن تأخذ نفس القيمة.</td></tr>
+    <tr><td class="line">70-76</td><td>قاعدة التضاد: إذا توجد علاقة <code>x</code> وخلية معروفة، تطبع أن الخلية الثانية يجب أن تأخذ القيمة المعاكسة.</td></tr>
+    <tr><td class="line">79-86</td><td>قاعدة منع ثلاث خلايا في السطر: إذا خليتان متجاورتان متساويتان وبعدهما فراغ، فالفراغ يجب أن يكون عكسهما.</td></tr>
+    <tr><td class="line">89-96</td><td>قاعدة منع ثلاث خلايا في العمود: نفس القاعدة السابقة لكن عمودياً.</td></tr>
+    <tr><td class="line">99-106</td><td>قاعدة الزوج المفصول في السطر: إذا الأولى والثالثة متساويتان والوسط فارغ، فالوسط يجب أن يكون العكس.</td></tr>
+    <tr><td class="line">108-110</td><td>إذا لم تتوفر <code>experta</code> يبقى الصف موجوداً لكنه لا ينفذ قواعد المكتبة.</td></tr>
+    <tr><td class="line">113</td><td>تعريف <code>analyze_board</code>، وهو التابع الذي يشغل تحليل النظام الخبير على رقعة معينة.</td></tr>
+    <tr><td class="line">115-118</td><td>إنشاء مجموعة اقتراحات وجلب حجم الرقعة وطباعة عنوان التشغيل.</td></tr>
+    <tr><td class="line">120-131</td><td>إذا كانت المكتبة موجودة، يتم إنشاء المحرك، وإدخال حقائق الخلايا والعلاقات، ثم تشغيل القواعد.</td></tr>
+    <tr><td class="line">132-133</td><td>إذا لم تكن المكتبة موجودة، يطبع البرنامج أنه سيستخدم القواعد المحلية.</td></tr>
+    <tr><td class="line">135-151</td><td>تطبيق قواعد المساواة والتضاد محلياً لضمان أن البرنامج يعطي اقتراحات حتى بدون تثبيت المكتبة.</td></tr>
+    <tr><td class="line">153-161</td><td>تطبيق قواعد الثلاثيات على الأسطر: خليتان متتاليتان، أو زوج مفصول، ينتج عنه اقتراح للخلية الفارغة.</td></tr>
+    <tr><td class="line">163-171</td><td>تطبيق نفس منطق الثلاثيات على الأعمدة.</td></tr>
+    <tr><td class="line">173</td><td>حساب نصف حجم الرقعة لاستخدام قاعدة تساوي العدد.</td></tr>
+    <tr><td class="line">175-184</td><td>قاعدة تساوي العدد على الأسطر: إذا اكتمل عدد أحد الرمزين، فكل الفراغات الباقية تكون من الرمز الآخر.</td></tr>
+    <tr><td class="line">186-195</td><td>قاعدة تساوي العدد على الأعمدة.</td></tr>
+    <tr><td class="line">197-198</td><td>إذا لم ينتج أي اقتراح، يطبع البرنامج أنه لا يوجد استنتاج مباشر.</td></tr>
+  </table>
+
+  <h2>8. شرح main.py سطر سطر</h2>
+  <table>
+    <tr><th>السطر</th><th>الشرح</th></tr>
+    <tr><td class="line">1-4</td><td>استيراد الصفوف والتوابع اللازمة: الرقعة، اللعبة، البحث، والنظام الخبير.</td></tr>
+    <tr><td class="line">7</td><td>تعريف تابع ينشئ رقعة افتراضية جاهزة للتجربة.</td></tr>
+    <tr><td class="line">9-14</td><td>تعريف شكل الرقعة الافتراضية 4x4. النقطة تعني خلية فارغة.</td></tr>
+    <tr><td class="line">16-22</td><td>تعريف الخلايا الثابتة التي لا يسمح للمستخدم بتعديلها.</td></tr>
+    <tr><td class="line">24-27</td><td>تعريف علاقات المساعدة: علاقة تضاد بين خليتين، وعلاقة مساواة بين خليتين.</td></tr>
+    <tr><td class="line">29</td><td>إرجاع كائن <code>Board</code> مبني من الرقعة والخلايا الثابتة والعلاقات.</td></tr>
+    <tr><td class="line">32</td><td>تعريف تابع ينشئ رقعة حسب حجم يدخله المستخدم.</td></tr>
+    <tr><td class="line">34-44</td><td>قراءة الحجم من المستخدم مع التأكد أنه رقم موجب وزوجي.</td></tr>
+    <tr><td class="line">46</td><td>إنشاء رقعة فارغة بالحجم المطلوب.</td></tr>
+    <tr><td class="line">47-48</td><td>تهيئة الخلايا الثابتة والعلاقات كقيم فارغة.</td></tr>
+    <tr><td class="line">50-68</td><td>إذا كان الحجم 4 أو أكثر، توضع خلايا ابتدائية وعلاقات مساعدة مثل المثال الافتراضي.</td></tr>
+    <tr><td class="line">70</td><td>إرجاع الرقعة الجديدة.</td></tr>
+    <tr><td class="line">73</td><td>تعريف تابع يطبع الحل ويطبقه على الرقعة.</td></tr>
+    <tr><td class="line">75-77</td><td>إذا لم توجد نتيجة من الخوارزمية، يطبع البرنامج أنه لا يوجد حل.</td></tr>
+    <tr><td class="line">79-80</td><td>طباعة مسار الحل كما تطلب الوظيفة الثانية.</td></tr>
+    <tr><td class="line">82-84</td><td>تطبيق الحركات واحدة تلو الأخرى للحصول على الرقعة المحلولة.</td></tr>
+    <tr><td class="line">86</td><td>طباعة الرقعة بعد الحل.</td></tr>
+    <tr><td class="line">89</td><td>تعريف تابع <code>main</code> وهو نقطة تشغيل البرنامج.</td></tr>
+    <tr><td class="line">91-95</td><td>طباعة خيارات اختيار الرقعة وقراءة اختيار المستخدم.</td></tr>
+    <tr><td class="line">97-100</td><td>إنشاء الرقعة حسب اختيار المستخدم: افتراضية أو حسب الحجم.</td></tr>
+    <tr><td class="line">102-109</td><td>بدء القائمة الرئيسية التي تعرض كل وظائف البرنامج.</td></tr>
+    <tr><td class="line">111</td><td>قراءة اختيار المستخدم من القائمة.</td></tr>
+    <tr><td class="line">113-114</td><td>إذا اختار 1 يبدأ اللعب اليدوي.</td></tr>
+    <tr><td class="line">115-116</td><td>إذا اختار 2 يشغل BFS ويطبع الحل.</td></tr>
+    <tr><td class="line">117-118</td><td>إذا اختار 3 يشغل DFS ويطبع الحل.</td></tr>
+    <tr><td class="line">119-120</td><td>إذا اختار 4 يشغل قواعد النظام الخبير على الرقعة الحالية.</td></tr>
+    <tr><td class="line">121-122</td><td>إذا اختار 5 يطبع الرقعة فقط.</td></tr>
+    <tr><td class="line">123-125</td><td>إذا اختار 0 يخرج من البرنامج.</td></tr>
+    <tr><td class="line">126-127</td><td>أي اختيار غير معروف ينتج رسالة خطأ بسيطة.</td></tr>
+    <tr><td class="line">130-131</td><td>هذا الشرط يجعل البرنامج يبدأ من <code>main</code> عند تشغيل ملف <code>main.py</code> مباشرة.</td></tr>
+  </table>
+
+  <h2>9. شرح requirements.txt</h2>
+  <table>
+    <tr><th>السطر</th><th>الشرح</th></tr>
+    <tr><td class="line">1</td><td><code>experta==1.9.4</code> تعني أن المشروع يحتاج مكتبة <code>experta</code> لإظهار جزء النظام الخبير كما هو مطلوب في الوظيفة.</td></tr>
+  </table>
+
+  <h2>10. مثال كامل للمناقشة</h2>
+  <p>
+    الرقعة الافتراضية في المشروع:
+  </p>
+  <pre>S . . M
+. M . .
+. . . .
+M . . S</pre>
+  <p>
+    العلاقات:
+  </p>
+  <pre>(0, 1) x (0, 2)
+(1, 1) = (1, 2)</pre>
+  <p>
+    عندما نشغل BFS أو DFS يكون الخرج:
+  </p>
+  <pre>[(0, 1, 'S'), (0, 2, 'M'), (1, 0, 'S'), (1, 2, 'M'), (1, 3, 'S'), (2, 0, 'M'), (2, 1, 'S'), (2, 2, 'S'), (2, 3, 'M'), (3, 1, 'M'), (3, 2, 'S')]</pre>
+  <p>
+    وبعد تطبيق الحركات تصبح الرقعة:
+  </p>
+  <pre>S S M M
+S M M S
+M S S M
+M M S S</pre>
+  <p>
+    يمكن شرح هذه النتيجة في المناقشة بأن كل عنصر في المسار هو حركة واحدة: الرقم الأول هو السطر، الرقم الثاني هو العمود، والحرف هو القيمة الموضوعة في الخلية.
+  </p>
+
+  <h2>11. أسئلة متوقعة في المناقشة وإجاباتها</h2>
+  <table>
+    <tr><th>السؤال</th><th>الجواب المقترح</th></tr>
+    <tr><td>لماذا حجم الرقعة يجب أن يكون زوجياً؟</td><td>لأن كل سطر وعمود يجب أن يحتوي عدداً متساوياً من الشمس والقمر، وهذا لا يمكن إذا كان عدد الخلايا فردياً.</td></tr>
+    <tr><td>ما الفرق بين <code>set_cell</code> و <code>move</code>؟</td><td><code>set_cell</code> يغير الرقعة الحالية ويستخدم في اللعب اليدوي، أما <code>move</code> فيرجع نسخة جديدة ويستخدم في البحث.</td></tr>
+    <tr><td>لماذا نحتاج <code>get_hash</code>؟</td><td>حتى نعرف الحالات التي زرناها سابقاً ونمنع تكرار البحث في نفس الرقعة.</td></tr>
+    <tr><td>ما الفرق بين BFS و DFS؟</td><td>BFS يستخدم طابوراً ويفحص الحالات حسب القرب من البداية، أما DFS يستخدم مكدساً ويتعمق في فرع قبل غيره.</td></tr>
+    <tr><td>لماذا <code>get_actions</code> يستبعد الحركات المخالفة؟</td><td>حتى نقلل عدد الحالات التي تبحث فيها الخوارزمية، وهذا يجعل البحث أسرع وأنظف.</td></tr>
+    <tr><td>ما معنى <code>Constraint</code>؟</td><td>هي علاقة بين خليتين، إما مساواة <code>=</code> أو تضاد <code>x</code>.</td></tr>
+    <tr><td>ما دور النظام الخبير؟</td><td>تمثيل قواعد منطقية يمكنها استنتاج قيم خلايا بناءً على العلاقات وقواعد اللعبة.</td></tr>
+    <tr><td>لماذا يوجد بديل إذا لم تثبت <code>experta</code>؟</td><td>حتى لا يتوقف البرنامج أثناء التجربة، لكن الملف ما زال يحتوي قواعد مكتوبة بصيغة <code>experta</code> عند توفر المكتبة.</td></tr>
+  </table>
+
+  <h2>12. طريقة التشغيل</h2>
+  <pre>python -m pip install -r requirements.txt
+python main.py</pre>
+  <p>
+    من القائمة يمكن اختيار:
+  </p>
+  <ul>
+    <li><code>1</code> للعب اليدوي.</li>
+    <li><code>2</code> للحل باستخدام BFS.</li>
+    <li><code>3</code> للحل باستخدام DFS.</li>
+    <li><code>4</code> لتشغيل قواعد النظام الخبير.</li>
+    <li><code>5</code> لطباعة الرقعة.</li>
+    <li><code>0</code> للخروج.</li>
+  </ul>
+
+  <h2>13. خلاصة جاهزة للحفظ</h2>
+  <div class="note">
+    المشروع مقسم إلى طبقات: <code>Board</code> يمثل منطق اللعبة، <code>Game</code> يمثل إدخال المستخدم، <code>search</code> يمثل خوارزميات البحث، <code>tangoExperta</code> يمثل النظام الخبير، و <code>main</code> يجمع كل شيء في قائمة تشغيل واحدة. بهذا الشكل نستطيع إضافة خوارزمية جديدة لاحقاً بدون تغيير منطق الرقعة.
+  </div>
+</body>
+</html>
